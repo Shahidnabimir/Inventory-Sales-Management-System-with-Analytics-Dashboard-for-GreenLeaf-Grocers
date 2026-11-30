@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>📊 Analytics & Inventory Reports</h3>
+    <a href="{{ url_for('export_sales_csv', start_date=start_date, end_date=end_date) }}" class="btn btn-outline-success btn-sm">
+        ⬇ Export Sales CSV
+    </a>
+</div>
+
+<!-- Date Range & Chart Metric Selector -->
+<form method="GET" class="card p-3 mb-4 shadow-sm bg-white row g-2 align-items-end">
+    <div class="col-md-3">
+        <label class="form-label small fw-bold">Start Date</label>
+        <input type="date" name="start_date" value="{{ start_date }}" class="form-control form-control-sm">
+    </div>
+    <div class="col-md-3">
+        <label class="form-label small fw-bold">End Date</label>
+        <input type="date" name="end_date" value="{{ end_date }}" class="form-control form-control-sm">
+    </div>
+    <div class="col-md-3">
+        <label class="form-label small fw-bold">Chart View</label>
+        <select name="metric" class="form-select form-select-sm">
+            <option value="revenue" {% if metric == 'revenue' %}selected{% endif %}>Revenue ($)</option>
+            <option value="quantity" {% if metric == 'quantity' %}selected{% endif %}>Units Sold (Qty)</option>
+        </select>
+    </div>
+    <div class="col-md-3">
+        <button type="submit" class="btn btn-success btn-sm w-100">Update Dashboard</button>
+    </div>
+</form>
+
+<!-- 6 KPI Cards -->
+<div class="row g-3 mb-4 text-center">
+    <div class="col-md-2"><div class="card p-3 shadow-sm"><small class="text-muted">Total Revenue</small><h5 class="text-success fw-bold">${{ "%.2f"|format(kpis.total_revenue) }}</h5></div></div>
+    <div class="col-md-2"><div class="card p-3 shadow-sm"><small class="text-muted">Total Bills</small><h5 class="fw-bold">{{ kpis.total_bills }}</h5></div></div>
+    <div class="col-md-2"><div class="card p-3 shadow-sm"><small class="text-muted">Avg Bill Value</small><h5 class="fw-bold">${{ "%.2f"|format(kpis.avg_bill_value) }}</h5></div></div>
+    <div class="col-md-2"><div class="card p-3 shadow-sm"><small class="text-muted">Stock Turnover</small><h5 class="fw-bold">{{ kpis.stock_turnover }}x</h5></div></div>
+    <div class="col-md-2"><div class="card p-3 shadow-sm"><small class="text-muted">Low-Stock Items</small><h5 class="text-danger fw-bold">{{ kpis.low_stock_count }}</h5></div></div>
+    <div class="col-md-2"><div class="card p-3 shadow-sm"><small class="text-muted">Top Category</small><h6 class="fw-bold mt-1">{{ kpis.top_category }}</h6></div></div>
+</div>
+
+<!-- Interactive Plotly Charts -->
+<div class="row g-3 mb-4">
+    <div class="col-12"><div class="card p-2 shadow-sm bg-white">{{ chart_daily|safe }}</div></div>
+    <div class="col-md-7"><div class="card p-2 shadow-sm bg-white">{{ chart_top|safe }}</div></div>
+    <div class="col-md-5"><div class="card p-2 shadow-sm bg-white">{{ chart_cat|safe }}</div></div>
+</div>
+
+<!-- Alerts: Low Stock, Near Expiry (15 Days), Slow-Moving (30 Days) -->
+<div class="row g-3 mb-5">
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-danger text-white fw-bold">⚠️ Low Stock Alerts ({{ low_stock|length }})</div>
+            <ul class="list-group list-group-flush">
+                {% for item in low_stock %}
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>{{ item.name }}</span><span class="badge bg-danger">{{ item.stock_qty }} left</span>
+                </li>
+                {% else %}<li class="list-group-item text-muted">All stock levels healthy.</li>{% endfor %}
+            </ul>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-warning text-dark fw-bold">⏳ Expiring in ≤15 Days ({{ near_expiry|length }})</div>
+            <ul class="list-group list-group-flush">
+                {% for item in near_expiry %}
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>{{ item.name }}</span><span class="badge bg-warning text-dark">{{ item.expiry_date }}</span>
+                </li>
+                {% else %}<li class="list-group-item text-muted">No items expiring soon.</li>{% endfor %}
+            </ul>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-secondary text-white fw-bold">🐢 Slow-Moving (30d) ({{ slow_moving|length }})</div>
+            <ul class="list-group list-group-flush">
+                {% for item in slow_moving %}
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>{{ item.name }}</span><span class="badge bg-secondary">Sold: {{ item.quantity|int }}</span>
+                </li>
+                {% else %}<li class="list-group-item text-muted">No slow-moving items.</li>{% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

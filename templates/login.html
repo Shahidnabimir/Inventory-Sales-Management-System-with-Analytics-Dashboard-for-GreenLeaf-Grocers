@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-success text-white text-center fw-bold">System Login</div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('login') }}">
+                    <div class="mb-3">
+                        <label class="form-label">Username</label>
+                        <input type="text" name="username" class="form-control" required autofocus>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Password</label>
+                        <input type="password" name="password" class="form-control" required>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">Login</button>
+                </form>
+                <hr>
+                <small class="text-muted d-block"><strong>Demo Admin:</strong> admin / admin123</small>
+                <small class="text-muted d-block"><strong>Demo Cashier:</strong> cashier1 / cashier123</small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
