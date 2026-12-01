@@ -1,3 +1,8 @@
+## 🚀 Live Demo
+* **Live Application:** https://your-app-name.onrender.com
+* **Admin Login:** `admin` / `admin123`
+* **Cashier Login:** `cashier1` / `cashier123`
+
 # Inventory-Sales-Management-System-with-Analytics-Dashboard-for-GreenLeaf-Grocers
 # Background and Context:
 Small and mid-sized retail stores often track stock and sales using paper registers or scattered spreadsheets. This causes the problems listed below. GreenLeaf Grocers wants a single application to manage products, stock, billing, and sales reports.
