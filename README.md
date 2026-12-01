@@ -45,7 +45,7 @@ The relational database (`greenleaf.db`) is seeded via `seed_data.py` with **55+
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com
+ [  git clone https://github.com](https://github.com/Shahidnabimir/greenleaf-grocers-ims.git)
    cd Inventory-Sales-Management-System-with-Analytics-Dashboard-for-GreenLeaf-Grocers
    ```
 
