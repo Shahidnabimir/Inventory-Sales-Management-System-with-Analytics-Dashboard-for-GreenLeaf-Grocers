@@ -1,5 +1,5 @@
 ## 🚀 Live Demo
-* **Live Application:** https://your-app-name.onrender.com
+* **Live Application:**  https://greenleaf-grocers-ims.onrender.com
 * **Admin Login:** `admin` / `admin123`
 * **Cashier Login:** `cashier1` / `cashier123`
 
@@ -81,11 +81,13 @@ python -m pytest tests/test_app.py -v
 
 ---
 
+
 ## 📸 Application Screenshots
-*(Tip: Drag and drop your screenshots directly into the GitHub README editor to generate image links here)*
-* **Inventory & Stock Management:** `![Inventory Page](screenshots/products.png)`
-* **POS Billing & Printable Receipt:** `![POS Billing](screenshots/billing.png)`
-* **Pandas & Plotly Analytics Dashboard:** `![Analytics Dashboard](screenshots/reports.png)`
+* **Inventory & Stock Management:** <img width="538" height="533" alt="Inventory   Stock Management (Admin View)" src="https://github.com/user-attachments/assets/868ad15b-5ec7-4b50-8b8f-6dbccc5a06f7" />
+
+* **POS Billing & Printable Receipt:** <img width="675" height="254" alt="(POS) Billing   Printable Receipt" src="https://github.com/user-attachments/assets/f4e1a012-433c-442f-b74b-099a386fa372" />
+
+* **Pandas & Plotly Analytics Dashboard:** <img width="941" height="529" alt="Analytics Dashboard" src="https://github.com/user-attachments/assets/40cb47a5-440f-4236-8b70-c256d7c5f4d0" />
 
 ---
 
