@@ -75,30 +75,51 @@ def generate_dashboard_data(start_date=None, end_date=None, metric="revenue"):
         ["product_id", "name", "category", "stock_qty", "quantity"]
     ]
 
-    # --- 3. Interactive Plotly Charts ---
+       # --- 3. Interactive Plotly Charts ---
     value_col = "line_revenue" if metric == "revenue" else "quantity"
-    label_text = "Revenue ($)" if metric == "revenue" else "Units Sold"
+    label_text = "Revenue (₹)" if metric == "revenue" else "Units Sold"
+    axis_labels = {
+        "line_revenue": "Revenue (₹)",
+        "quantity": "Units Sold",
+        "sale_date": "Date",
+        "sale_month": "Month",
+        "name": "Product",
+        "category": "Category"
+    }
 
     if not merged.empty:
         # Daily Sales Trend
         daily = merged.groupby("sale_date")[value_col].sum().reset_index()
-        fig_daily = px.line(daily, x="sale_date", y=value_col, title=f"Daily Sales Trend ({label_text})", markers=True)
+        fig_daily = px.line(daily, x="sale_date", y=value_col, labels=axis_labels, title=f"Daily Sales Trend ({label_text})", markers=True)
         fig_daily.update_layout(height=320, margin=dict(l=20, r=20, t=40, b=20))
+        if metric == "revenue":
+            fig_daily.update_yaxes(tickprefix="₹")
         chart_daily = fig_daily.to_html(full_html=False)
+
+        # Monthly Sales Trend
+        merged["sale_month"] = pd.to_datetime(merged["sale_date"]).dt.to_period("M").astype(str)
+        monthly = merged.groupby("sale_month")[value_col].sum().reset_index()
+        fig_monthly = px.bar(monthly, x="sale_month", y=value_col, labels=axis_labels, title=f"Monthly Sales Trend ({label_text})", text_auto=True)
+        fig_monthly.update_layout(height=320, margin=dict(l=20, r=20, t=40, b=20))
+        if metric == "revenue":
+            fig_monthly.update_yaxes(tickprefix="₹")
+        chart_monthly = fig_monthly.to_html(full_html=False)
 
         # Top 10 Products
         top10 = merged.groupby("name")[value_col].sum().nlargest(10).reset_index()
-        fig_top = px.bar(top10, x=value_col, y="name", orientation="h", title=f"Top 10 Products ({label_text})", color=value_col)
+        fig_top = px.bar(top10, x=value_col, y="name", orientation="h", labels=axis_labels, title=f"Top 10 Products ({label_text})", color=value_col)
         fig_top.update_layout(yaxis={"categoryorder": "total ascending"}, height=350, margin=dict(l=20, r=20, t=40, b=20))
+        if metric == "revenue":
+            fig_top.update_xaxes(tickprefix="₹")
         chart_top = fig_top.to_html(full_html=False)
 
         # Category Share
         cat_share = merged.groupby("category")[value_col].sum().reset_index()
-        fig_cat = px.pie(cat_share, names="category", values=value_col, title=f"Category Share ({label_text})", hole=0.4)
+        fig_cat = px.pie(cat_share, names="category", values=value_col, labels=axis_labels, title=f"Category Share ({label_text})", hole=0.4)
         fig_cat.update_layout(height=350, margin=dict(l=20, r=20, t=40, b=20))
         chart_cat = fig_cat.to_html(full_html=False)
     else:
-        chart_daily = chart_top = chart_cat = "<p class='text-muted p-4'>No sales data in selected date range.</p>"
+        chart_daily = chart_monthly = chart_top = chart_cat = "<p class='text-muted p-4'>No sales data in selected date range.</p>"
 
     return {
         "kpis": kpis,
@@ -106,6 +127,7 @@ def generate_dashboard_data(start_date=None, end_date=None, metric="revenue"):
         "end_date": end_date,
         "metric": metric,
         "chart_daily": chart_daily,
+        "chart_monthly": chart_monthly,
         "chart_top": chart_top,
         "chart_cat": chart_cat,
         "low_stock": low_stock_df.to_dict(orient="records"),

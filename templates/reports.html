@@ -183,11 +183,14 @@
       </div>
     </div>
   </div>
-
+ 
   <!-- Interactive Plotly Charts -->
   <div class="row g-3 mb-4">
-    <div class="col-12">
+    <div class="col-md-6">
       <div class="card border-0 p-3 shadow-sm bg-white rounded-3">{{ chart_daily|safe }}</div>
+    </div>
+    <div class="col-md-6">
+      <div class="card border-0 p-3 shadow-sm bg-white rounded-3">{{ chart_monthly|safe }}</div>
     </div>
     <div class="col-md-7">
       <div class="card border-0 p-3 shadow-sm bg-white rounded-3">{{ chart_top|safe }}</div>
@@ -196,6 +199,7 @@
       <div class="card border-0 p-3 shadow-sm bg-white rounded-3">{{ chart_cat|safe }}</div>
     </div>
   </div>
+
 
   <!-- Actionable Inventory Alerts -->
   <div class="row g-4 mb-5">

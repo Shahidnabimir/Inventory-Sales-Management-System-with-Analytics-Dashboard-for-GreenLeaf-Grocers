@@ -139,6 +139,38 @@ def add_product():
     return redirect(url_for("products"))
 
 
+@app.route("/products/edit/<int:product_id>", methods=["POST"])
+@login_required
+@admin_required
+def edit_product(product_id):
+    ok, res = validate_product_input(
+        request.form.get("name"),
+        request.form.get("category"),
+        request.form.get("unit_price"),
+        request.form.get("stock_qty"),
+        request.form.get("reorder_level"),
+        request.form.get("expiry_date")
+    )
+    if not ok:
+        flash(res, "danger")
+        return redirect(url_for("products"))
+
+    name, category, price, stock, reorder, expiry = res
+    supplier_id = request.form.get("supplier_id", 1)
+
+    conn = get_db()
+    conn.execute(
+        """UPDATE products 
+           SET name = ?, category = ?, unit_price = ?, stock_qty = ?, reorder_level = ?, expiry_date = ?, supplier_id = ?
+           WHERE product_id = ?""",
+        (name, category, price, stock, reorder, str(expiry), supplier_id, product_id)
+    )
+    conn.commit()
+    conn.close()
+    flash(f"Product '{name}' updated successfully.", "success")
+    return redirect(url_for("products"))
+
+
 @app.route("/products/delete/<int:product_id>", methods=["POST"])
 @login_required
 @admin_required
@@ -150,10 +182,12 @@ def delete_product(product_id):
     flash("Product deleted.", "info")
     return redirect(url_for("products"))
 
+
 @app.route("/products/import_csv", methods=["POST"])
 @login_required
 @admin_required
 def import_csv():
+
     file = request.files.get("csv_file")
     if not file or not file.filename.endswith(".csv"):
         flash("Please upload a valid .csv file.", "danger")
@@ -229,8 +263,9 @@ def billing():
                 )
 
             conn.commit()
-            flash(f"Bill #{sale_id} completed! Total: ${total_amount:.2f}", "success")
+            flash(f"Bill #{sale_id} completed! Total: ₹{total_amount:.2f}", "success")
             return redirect(url_for("receipt", sale_id=sale_id))
+
 
         except ValueError as e:
             conn.rollback()
