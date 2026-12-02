@@ -1,6 +1,6 @@
 # 📄 Project Report: GreenLeaf Grocers — Inventory & Sales Management System
 
-**Live Demo:** https://onrender.com  
+**Live Demo:** https://greenleaf-grocers-ims.onrender.com 
 **Tech Stack:** Python, Flask, SQLite, Pandas, Plotly, Pytest, Gunicorn, Render  
 
 ---
@@ -63,7 +63,7 @@ Using **Pandas**, transactional records are joined and analyzed dynamically acro
 
 * **Total Revenue & Average Bill Value:** Computed from filtered `sales` records (`SUM(total_amount)` and `Total Revenue / Total Bills`).
 * **Stock Turnover Ratio:** Measures inventory velocity (`Total Units Sold / Current Total Stock`).
-* **Top 10 Products & Category Share (%):** Grouped by product and category with a live toggle between **Revenue ($)** and **Units Sold (Qty)**.
+* **Top 10 Products & Category Share (%):** Grouped by product and category with a live toggle between **Revenue (₹)** and **Units Sold (Qty)**.
 * **Actionable Inventory Alerts:**
   * **Low-Stock Report:** Flags items where `stock_qty <= reorder_level`.
   * **15-Day Expiry Report:** Flags perishable items expiring within 15 days.
