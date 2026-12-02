@@ -1,5 +1,7 @@
 ## 🚀 Live Demo
 * **Live Application:**  https://greenleaf-grocers-ims.onrender.com
+* <img width="654" height="482" alt="Screenshot 2026-12-02 203311" src="https://github.com/user-attachments/assets/fa35360e-ec03-4603-be85-a697dd5eafa8" />
+
 * **Admin Login:** `admin` / `admin123`
 * **Cashier Login:** `cashier1` / `cashier123`
 
@@ -84,15 +86,16 @@ python -m pytest tests/test_app.py -v
 
 ## 📸 Application Screenshots
 * **Inventory & Stock Management:**
-* <img width="952" height="532" alt="Screenshot 2026-12-02 120748" src="https://github.com/user-attachments/assets/6973d10f-edc1-485c-8642-d2db9c626cc4" />
-
+<img width="944" height="532" alt="Screenshot 2026-12-02 202709" src="https://github.com/user-attachments/assets/e35e93dc-8e54-48db-9c77-060e335a652d" />
 
 * **POS Billing & Printable Receipt:**
-<img width="950" height="532" alt="Screenshot 2026-12-02 120926" src="https://github.com/user-attachments/assets/d997e1f2-eb59-4034-94b8-abf7ea648324" />
-<img width="314" height="318" alt="Screenshot 2026-12-02 121004" src="https://github.com/user-attachments/assets/bb58dc78-c762-430d-8ce7-df1c836062e6" />
+<img width="938" height="499" alt="Screenshot 2026-12-02 202850" src="https://github.com/user-attachments/assets/93c85673-4634-4b57-9201-3678b69194f3" />
+<img width="948" height="535" alt="Screenshot 2026-12-02 202819" src="https://github.com/user-attachments/assets/543eb40d-4671-481a-8518-a1e68f287274" />
+
 
 * **Pandas & Plotly Analytics Dashboard:**
-* <img width="643" height="532" alt="Screenshot 2026-12-02 121131" src="https://github.com/user-attachments/assets/7d3d3c82-3e00-45ea-b4db-f87450fe5bec" />
+<img width="300" height="347" alt="Screenshot 2026-12-02 203044" src="https://github.com/user-attachments/assets/b2150102-d8e7-4fe7-a6b1-9c3c42841323" />
+<img width="707" height="313" alt="Screenshot 2026-12-02 203028" src="https://github.com/user-attachments/assets/1560d9a9-2884-4aee-b483-f8c5090f3158" />
 
 
 ---
