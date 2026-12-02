@@ -83,13 +83,16 @@ python -m pytest tests/test_app.py -v
 
 
 ## 📸 Application Screenshots
-* **Inventory & Stock Management:**<img width="952" height="532" alt="Screenshot 2026-12-02 120748" src="https://github.com/user-attachments/assets/6973d10f-edc1-485c-8642-d2db9c626cc4" />
+* **Inventory & Stock Management:**
+* <img width="952" height="532" alt="Screenshot 2026-12-02 120748" src="https://github.com/user-attachments/assets/6973d10f-edc1-485c-8642-d2db9c626cc4" />
 
 
-* **POS Billing & Printable Receipt:**<img width="314" height="318" alt="Screenshot 2026-12-02 121004" src="https://github.com/user-attachments/assets/bb58dc78-c762-430d-8ce7-df1c836062e6" />
+* **POS Billing & Printable Receipt:**
 <img width="950" height="532" alt="Screenshot 2026-12-02 120926" src="https://github.com/user-attachments/assets/d997e1f2-eb59-4034-94b8-abf7ea648324" />
+<img width="314" height="318" alt="Screenshot 2026-12-02 121004" src="https://github.com/user-attachments/assets/bb58dc78-c762-430d-8ce7-df1c836062e6" />
 
-* **Pandas & Plotly Analytics Dashboard:**<img width="643" height="532" alt="Screenshot 2026-12-02 121131" src="https://github.com/user-attachments/assets/7d3d3c82-3e00-45ea-b4db-f87450fe5bec" />
+* **Pandas & Plotly Analytics Dashboard:**
+* <img width="643" height="532" alt="Screenshot 2026-12-02 121131" src="https://github.com/user-attachments/assets/7d3d3c82-3e00-45ea-b4db-f87450fe5bec" />
 
 
 ---
