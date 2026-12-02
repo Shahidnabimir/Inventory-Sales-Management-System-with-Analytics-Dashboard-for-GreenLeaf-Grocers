@@ -1,85 +1,141 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h3>Inventory Management</h3>
-    <form action="{{ url_for('import_csv') }}" method="POST" enctype="multipart/form-data" class="d-flex gap-2">
-        <input type="file" name="csv_file" accept=".csv" class="form-control form-control-sm" required>
-        <button type="submit" class="btn btn-outline-success btn-sm text-nowrap">Import CSV</button>
-    </form>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h3 class="fw-bold mb-1">📦 Inventory Management</h3>
+    <p class="text-muted small mb-0">Manage products, stock thresholds, currencies, and distributors</p>
+  </div>
+  <form action="{{ url_for('import_csv') }}" method="POST" enctype="multipart/form-data" class="d-flex gap-2">
+    <input type="file" name="csv_file" accept=".csv" class="form-control form-control-sm" required>
+    <button type="submit" class="btn btn-outline-success btn-sm text-nowrap fw-semibold">⬆ Import CSV</button>
+  </form>
 </div>
 
-<!-- Add New Product Form -->
-<div class="card mb-4 shadow-sm">
-    <div class="card-header fw-bold">Add New Product</div>
-    <div class="card-body">
-        <form action="{{ url_for('add_product') }}" method="POST" class="row g-2">
-            <div class="col-md-3"><input type="text" name="name" class="form-control" placeholder="Product Name" required></div>
-            <div class="col-md-2"><input type="text" name="category" class="form-control" placeholder="Category" required></div>
-            <div class="col-md-1"><input type="number" step="0.01" name="unit_price" class="form-control" placeholder="Price" required></div>
-            <div class="col-md-1"><input type="number" name="stock_qty" class="form-control" placeholder="Stock" required></div>
-            <div class="col-md-1"><input type="number" name="reorder_level" class="form-control" value="10" title="Reorder Level" required></div>
-            <div class="col-md-2"><input type="date" name="expiry_date" class="form-control" required></div>
-            <div class="col-md-2">
-                <select name="supplier_id" class="form-select">
-                    {% for s in suppliers %}
-                    <option value="{{ s.supplier_id }}">{{ s.name }}</option>
-                    {% endfor %}
-                </select>
-            </div>
-            <div class="col-12 text-end">
-                <button type="submit" class="btn btn-success btn-sm mt-2">+ Add Product</button>
-            </div>
-        </form>
-    </div>
+<!-- Add New Product Card -->
+<div class="card border-0 mb-4 shadow-sm rounded-3">
+  <div class="card-header bg-white fw-bold py-3 border-bottom">➕ Add New Product</div>
+  <div class="card-body p-4">
+    <form action="{{ url_for('add_product') }}" method="POST" class="row g-3">
+      
+      <div class="col-md-4">
+        <label class="form-label small fw-bold text-secondary mb-1">Product Name</label>
+        <input type="text" name="name" class="form-control form-control-sm" placeholder="e.g., DOLO 650" required>
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label small fw-bold text-secondary mb-1">Category</label>
+        <input type="text" name="category" class="form-control form-control-sm" placeholder="e.g., Medicine, Dairy" required>
+      </div>
+
+      <div class="col-md-2">
+        <label class="form-label small fw-bold text-secondary mb-1">Currency</label>
+        <select name="currency" class="form-select form-select-sm" required>
+          <option value="INR" selected>₹ (INR)</option>
+          <option value="USD">$ (USD)</option>
+        </select>
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label small fw-bold text-secondary mb-1">Unit Price</label>
+        <input type="number" step="0.01" name="unit_price" class="form-control form-control-sm" placeholder="0.00" required>
+      </div>
+
+      <div class="col-md-2">
+        <label class="form-label small fw-bold text-secondary mb-1">Current Stock</label>
+        <input type="number" name="stock_qty" class="form-control form-control-sm" placeholder="Qty" required>
+      </div>
+
+      <div class="col-md-2">
+        <label class="form-label small fw-bold text-secondary mb-1">Low Stock Alert</label>
+        <input type="number" name="reorder_level" class="form-control form-control-sm" value="10" title="Alert when stock falls to or below this number" required>
+      </div>
+
+      <div class="col-md-2">
+        <label class="form-label small fw-bold text-secondary mb-1">Expiry Date</label>
+        <input type="date" name="expiry_date" class="form-control form-control-sm" required>
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label small fw-bold text-secondary mb-1">Select Distributor</label>
+        <select name="supplier_id" class="form-select form-select-sm">
+          {% for s in suppliers %}
+          <option value="{{ s.supplier_id }}">{{ s.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label small fw-bold text-secondary mb-1">Or Add New Distributor</label>
+        <input type="text" name="new_distributor" class="form-control form-control-sm" placeholder="Type new name (optional)">
+      </div>
+
+      <div class="col-12 text-end mt-3">
+        <button type="submit" class="btn btn-success btn-sm px-4 py-2 fw-semibold">+ Add Product</button>
+      </div>
+    </form>
+  </div>
 </div>
 
 <!-- Search & Filter -->
 <form method="GET" class="row g-2 mb-3">
-    <div class="col-md-5">
-        <input type="text" name="search" class="form-control" placeholder="Search product name..." value="{{ request.args.get('search', '') }}">
-    </div>
-    <div class="col-md-4">
-        <select name="category" class="form-select">
-            <option value="">All Categories</option>
-            {% for cat in categories %}
-            <option value="{{ cat }}" {% if request.args.get('category') == cat %}selected{% endif %}>{{ cat }}</option>
-            {% endfor %}
-        </select>
-    </div>
-    <div class="col-md-3">
-        <button type="submit" class="btn btn-primary w-100">Filter</button>
-    </div>
+  <div class="col-md-5">
+    <input type="text" name="search" class="form-control form-control-sm" placeholder="🔍 Search product name..." value="{{ request.args.get('search', '') }}">
+  </div>
+  <div class="col-md-4">
+    <select name="category" class="form-select form-select-sm">
+      <option value="">All Categories</option>
+      {% for cat in categories %}
+      <option value="{{ cat }}" {% if request.args.get('category') == cat %}selected{% endif %}>{{ cat }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-3">
+    <button type="submit" class="btn btn-dark btn-sm w-100 fw-semibold">Filter</button>
+  </div>
 </form>
 
 <!-- Products Table -->
-<div class="table-responsive bg-white shadow-sm rounded">
-    <table class="table table-hover align-middle mb-0">
-        <thead class="table-light">
-            <tr>
-                <th>ID</th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Expiry</th><th>Supplier</th><th>Action</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for p in products %}
-            <tr class="{% if p.stock_qty <= p.reorder_level %}table-warning{% endif %}">
-                <td>{{ p.product_id }}</td>
-                <td class="fw-semibold">{{ p.name }}</td>
-                <td><span class="badge bg-secondary">{{ p.category }}</span></td>
-                <td>${{ "%.2f"|format(p.unit_price) }}</td>
-                <td>
-                    {{ p.stock_qty }}
-                    {% if p.stock_qty <= p.reorder_level %}<span class="badge bg-danger">Low</span>{% endif %}
-                </td>
-                <td>{{ p.expiry_date }}</td>
-                <td>{{ p.supplier_name or 'N/A' }}</td>
-                <td>
-                    <form action="{{ url_for('delete_product', product_id=p.product_id) }}" method="POST" onsubmit="return confirm('Delete this product?');">
-                        <button class="btn btn-danger btn-sm">Delete</button>
-                    </form>
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+<div class="table-responsive bg-white shadow-sm rounded-3 border">
+  <table class="table table-hover align-middle mb-0">
+    <thead class="table-light">
+      <tr>
+        <th class="ps-3">ID</th>
+        <th>Name</th>
+        <th>Category</th>
+        <th>Price</th>
+        <th>Stock</th>
+        <th>Expiry</th>
+        <th>Distributor</th>
+        <th class="text-end pe-3">Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in products %}
+      <tr class="{% if p.stock_qty <= p.reorder_level %}table-warning{% endif %}">
+        <td class="ps-3 text-muted">{{ p.product_id }}</td>
+        <td class="fw-semibold">{{ p.name }}</td>
+        <td><span class="badge bg-secondary bg-opacity-75">{{ p.category }}</span></td>
+        <td class="fw-semibold">
+          {{ '$' if p.currency == 'USD' else '₹' }}{{ "%.2f"|format(p.unit_price) }}
+        </td>
+        <td>
+          <span class="fw-bold">{{ p.stock_qty }}</span>
+          {% if p.stock_qty <= p.reorder_level %}
+            <span class="badge bg-danger ms-1">Low (≤{{ p.reorder_level }})</span>
+          {% endif %}
+        </td>
+        <td>{{ p.expiry_date }}</td>
+        <td>{{ p.supplier_name or 'N/A' }}</td>
+        <td class="text-end pe-3">
+          <form action="{{ url_for('delete_product', product_id=p.product_id) }}" method="POST" onsubmit="return confirm('Delete this product?');">
+            <button class="btn btn-outline-danger btn-sm">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
 </div>
+
 {% endblock %}

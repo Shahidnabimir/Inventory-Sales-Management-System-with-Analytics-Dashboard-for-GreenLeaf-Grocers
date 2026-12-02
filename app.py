@@ -110,17 +110,34 @@ def add_product():
         return redirect(url_for("products"))
 
     name, category, price, stock, reorder, expiry = res
-    supplier_id = request.form.get("supplier_id", 1)
+    currency = request.form.get("currency", "INR")
+    new_distributor = request.form.get("new_distributor", "").strip()
+
     conn = get_db()
+
+    # Safely add 'currency' column to existing database if missing
+    try:
+        conn.execute("ALTER TABLE products ADD COLUMN currency TEXT DEFAULT 'INR'")
+    except sqlite3.OperationalError:
+        pass
+
+    # Save new distributor if typed, otherwise use selected dropdown ID
+    if new_distributor:
+        cur = conn.execute("INSERT INTO suppliers (name) VALUES (?)", (new_distributor,))
+        supplier_id = cur.lastrowid
+    else:
+        supplier_id = request.form.get("supplier_id", 1)
+
     conn.execute(
-        """INSERT INTO products (name, category, unit_price, stock_qty, reorder_level, expiry_date, supplier_id)
-           VALUES (?, ?, ?, ?, ?, ?, ?)""",
-        (name, category, price, stock, reorder, str(expiry), supplier_id)
+        """INSERT INTO products (name, category, unit_price, stock_qty, reorder_level, expiry_date, supplier_id, currency)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+        (name, category, price, stock, reorder, str(expiry), supplier_id, currency)
     )
     conn.commit()
     conn.close()
     flash(f"Product '{name}' added.", "success")
     return redirect(url_for("products"))
+
 
 @app.route("/products/delete/<int:product_id>", methods=["POST"])
 @login_required

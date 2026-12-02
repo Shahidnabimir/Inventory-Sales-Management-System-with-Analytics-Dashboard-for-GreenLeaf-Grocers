@@ -1,89 +1,133 @@
 {% extends "base.html" %}
 {% block content %}
-<h3 class="mb-3">Point of Sale — Create Bill</h3>
-<form method="POST" action="{{ url_for('billing') }}" id="billingForm" class="card shadow-sm p-4 bg-white">
-    <table class="table" id="itemsTable">
-        <thead>
-            <tr>
-                <th style="width: 50%;">Product (Available Stock)</th>
-                <th style="width: 20%;">Quantity</th>
-                <th style="width: 20%;">Line Total</th>
-                <th style="width: 10%;"></th>
-            </tr>
-        </thead>
-        <tbody id="billRows">
-            <tr class="item-row">
-                <td>
-                    <select name="product_id[]" class="form-select product-select" onchange="recalculate()" required>
-                        <option value="" data-price="0">-- Select Product --</option>
-                        {% for p in products %}
-                        <option value="{{ p.product_id }}" data-price="{{ p.unit_price }}" data-stock="{{ p.stock_qty }}">
-                            {{ p.name }} — ${{ "%.2f"|format(p.unit_price) }} (Stock: {{ p.stock_qty }})
-                        </option>
-                        {% endfor %}
-                    </select>
-                </td>
-                <td><input type="number" name="quantity[]" class="form-control qty-input" value="1" min="1" onchange="recalculate()" onkeyup="recalculate()" required></td>
-                <td class="line-total align-middle fw-bold">$0.00</td>
-                <td><button type="button" class="btn btn-outline-danger btn-sm" onclick="removeRow(this)">✕</button></td>
-            </tr>
-        </tbody>
-    </table>
+<link href="https://jsdelivr.net" rel="stylesheet">
+<script src="https://jsdelivr.net"></script>
 
-    <div class="mb-3">
-        <button type="button" class="btn btn-outline-primary btn-sm" onclick="addRow()">+ Add Another Item</button>
-    </div>
+<h3 class="fw-bold mb-3">🧾 Point of Sale — Create Bill</h3>
 
-    <div class="row justify-content-end">
-        <div class="col-md-4">
-            <div class="mb-2 d-flex justify-content-between">
-                <span>Subtotal:</span><strong id="subtotalDisplay">$0.00</strong>
-            </div>
-            <div class="mb-2 input-group input-group-sm">
-                <span class="input-group-text">Discount (%)</span>
-                <input type="number" name="discount" id="discountInput" class="form-control" value="0" min="0" max="100" onchange="recalculate()" onkeyup="recalculate()">
-            </div>
-            <div class="mb-3 d-flex justify-content-between fs-5 text-success">
-                <span>Grand Total:</span><strong id="totalDisplay">$0.00</strong>
-            </div>
-            <button type="submit" class="btn btn-success w-100 fw-bold">Complete Sale & Print Bill</button>
-        </div>
+<form method="POST" action="{{ url_for('billing') }}" id="billingForm" class="card border-0 shadow-sm p-4 bg-white rounded-3">
+  <table class="table align-middle" id="itemsTable">
+    <thead class="table-light">
+      <tr>
+        <th style="width: 50%;">Product (Available Stock)</th>
+        <th style="width: 20%;">Quantity</th>
+        <th style="width: 20%;">Line Total</th>
+        <th style="width: 10%;" class="text-center">Remove</th>
+      </tr>
+    </thead>
+    <tbody id="billRows">
+      <!-- Rows are inserted cleanly by JavaScript -->
+    </tbody>
+  </table>
+
+  <div class="mb-3">
+    <button type="button" class="btn btn-outline-primary btn-sm fw-semibold" onclick="addRow()">+ Add Another Item</button>
+  </div>
+
+  <div class="row justify-content-end">
+    <div class="col-md-4">
+      <div class="mb-2 d-flex justify-content-between">
+        <span class="text-muted">Subtotal:</span>
+        <strong id="subtotalDisplay">₹0.00</strong>
+      </div>
+      <div class="mb-2 input-group input-group-sm">
+        <span class="input-group-text">Discount (%)</span>
+        <input type="number" name="discount" id="discountInput" class="form-control" value="0" min="0" max="100" onchange="recalculate()" onkeyup="recalculate()">
+      </div>
+      <div class="mb-3 d-flex justify-content-between fs-5 text-success border-top pt-2">
+        <span class="fw-bold">Grand Total:</span>
+        <strong id="totalDisplay">₹0.00</strong>
+      </div>
+      <button type="submit" class="btn btn-success w-100 fw-bold py-2">Complete Sale & Print Bill</button>
     </div>
+  </div>
 </form>
+
+<!-- Clean Template for New Rows (Prevents Cloning Bugs) -->
+<template id="rowTemplate">
+  <tr class="item-row">
+    <td>
+      <select name="product_id[]" class="form-select product-select" onchange="recalculate()" required>
+        <option value="" data-price="0" data-currency="₹">Type to search product...</option>
+        {% for p in products %}
+        {% set symbol = '$' if p.currency == 'USD' else '₹' %}
+        <option value="{{ p.product_id }}" data-price="{{ p.unit_price }}" data-currency="{{ symbol }}" data-stock="{{ p.stock_qty }}">
+          {{ p.name }} — {{ symbol }}{{ "%.2f"|format(p.unit_price) }} (Stock: {{ p.stock_qty }})
+        </option>
+        {% endfor %}
+      </select>
+    </td>
+    <td>
+      <input type="number" name="quantity[]" class="form-control qty-input" value="1" min="1" onchange="recalculate()" onkeyup="recalculate()" required>
+    </td>
+    <td class="line-total fw-bold">₹0.00</td>
+    <td class="text-center">
+      <button type="button" class="btn btn-outline-danger btn-sm" onclick="removeRow(this)">✕</button>
+    </td>
+  </tr>
+</template>
 
 <script>
 function addRow() {
-    const tbody = document.getElementById("billRows");
-    const firstRow = tbody.querySelector(".item-row");
-    const newRow = firstRow.cloneNode(true);
-    newRow.querySelector(".product-select").value = "";
-    newRow.querySelector(".qty-input").value = 1;
-    newRow.querySelector(".line-total").textContent = "$0.00";
-    tbody.appendChild(newRow);
+  const tbody = document.getElementById("billRows");
+  const template = document.getElementById("rowTemplate");
+  const clone = template.content.cloneNode(true);
+  const tr = clone.querySelector("tr");
+  const select = tr.querySelector(".product-select");
+
+  tbody.appendChild(tr);
+
+  // Initialize live search on this new dropdown
+  new TomSelect(select, {
+    create: false,
+    sortField: { field: "text", direction: "asc" },
+    placeholder: "Type to search product...",
+    onChange: function() {
+      recalculate();
+    }
+  });
 }
 
 function removeRow(btn) {
-    const rows = document.querySelectorAll(".item-row");
-    if (rows.length > 1) {
-        btn.closest("tr").remove();
-        recalculate();
+  const rows = document.querySelectorAll(".item-row");
+  if (rows.length > 1) {
+    const tr = btn.closest("tr");
+    const select = tr.querySelector(".product-select");
+    if (select && select.tomselect) {
+      select.tomselect.destroy();
     }
+    tr.remove();
+    recalculate();
+  }
 }
 
 function recalculate() {
-    let subtotal = 0;
-    document.querySelectorAll(".item-row").forEach(row => {
-        const select = row.querySelector(".product-select");
-        const price = parseFloat(select.options[select.selectedIndex]?.dataset.price || 0);
-        const qty = parseInt(row.querySelector(".qty-input").value || 0);
-        const line = price * qty;
-        row.querySelector(".line-total").textContent = "$" + line.toFixed(2);
-        subtotal += line;
-    });
-    const discountPct = parseFloat(document.getElementById("discountInput").value || 0);
-    const total = subtotal - (subtotal * (discountPct / 100));
-    document.getElementById("subtotalDisplay").textContent = "$" + subtotal.toFixed(2);
-    document.getElementById("totalDisplay").textContent = "$" + Math.max(0, total).toFixed(2);
+  let subtotal = 0;
+  let activeSymbol = "₹";
+
+  document.querySelectorAll(".item-row").forEach(row => {
+    const select = row.querySelector(".product-select");
+    const selectedOption = select.options[select.selectedIndex];
+    const price = parseFloat(selectedOption?.dataset.price || 0);
+    const symbol = selectedOption?.dataset.currency || "₹";
+    if (selectedOption && selectedOption.value) {
+      activeSymbol = symbol;
+    }
+    const qty = parseInt(row.querySelector(".qty-input").value || 0);
+    const line = price * qty;
+    row.querySelector(".line-total").textContent = symbol + line.toFixed(2);
+    subtotal += line;
+  });
+
+  const discountPct = parseFloat(document.getElementById("discountInput").value || 0);
+  const total = subtotal - (subtotal * (discountPct / 100));
+  document.getElementById("subtotalDisplay").textContent = activeSymbol + subtotal.toFixed(2);
+  document.getElementById("totalDisplay").textContent = activeSymbol + Math.max(0, total).toFixed(2);
 }
+
+// Create the first searchable row automatically when the page loads
+document.addEventListener("DOMContentLoaded", () => {
+  addRow();
+});
 </script>
 {% endblock %}

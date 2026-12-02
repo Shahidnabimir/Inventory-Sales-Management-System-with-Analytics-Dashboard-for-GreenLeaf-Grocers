@@ -1,34 +1,266 @@
-{% extends "base.html" %}
-{% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-6 card p-4 shadow-sm bg-white">
-        <div class="text-center mb-3">
-            <h4>🥬 GreenLeaf Grocers</h4>
-            <p class="text-muted mb-0">Receipt #{{ sale.sale_id }} | Date: {{ sale.sale_date }} {{ sale.sale_time }}</p>
-            <small>Served by: {{ sale.username }}</small>
-        </div>
-        <table class="table table-sm">
-            <thead>
-                <tr><th>Item</th><th>Qty</th><th>Price</th><th class="text-end">Total</th></tr>
-            </thead>
-            <tbody>
-                {% for item in items %}
-                <tr>
-                    <td>{{ item.name }}</td>
-                    <td>{{ item.quantity }}</td>
-                    <td>${{ "%.2f"|format(item.price) }}</td>
-                    <td class="text-end">${{ "%.2f"|format(item.quantity * item.price) }}</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-        <div class="text-end fs-5 fw-bold border-top pt-2">
-            Total Paid: ${{ "%.2f"|format(sale.total_amount) }}
-        </div>
-        <div class="mt-4 d-flex justify-content-between d-print-none">
-            <a href="{{ url_for('billing') }}" class="btn btn-outline-secondary">← New Bill</a>
-            <button onclick="window.print()" class="btn btn-success">🖨️ Print / Save PDF</button>
-        </div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Receipt #{{ sale.sale_id }} - GreenLeaf Grocers</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f4f6f8;
+      color: #222;
+      padding: 20px;
+    }
+
+    /* Top Navigation & Flash Message (Hidden when printing) */
+    .navbar {
+      max-width: 800px;
+      margin: 0 auto 15px auto;
+      padding: 12px 20px;
+      background: #2e7d32;
+      color: white;
+      border-radius: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .navbar a {
+      color: white;
+      text-decoration: none;
+      margin-right: 15px;
+      font-weight: 500;
+    }
+
+    .alert-success {
+      max-width: 380px;
+      margin: 0 auto 15px auto;
+      padding: 10px 15px;
+      background-color: #e8f5e9;
+      color: #2e7d32;
+      border: 1px solid #c8e6c9;
+      border-radius: 6px;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    /* POS Receipt Container */
+    .receipt-box {
+      max-width: 380px;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 25px 20px;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      font-family: 'Courier New', Courier, monospace;
+    }
+
+    .store-header {
+      text-align: center;
+      margin-bottom: 15px;
+    }
+
+    .store-header h2 {
+      font-size: 20px;
+      margin-bottom: 4px;
+      letter-spacing: 0.5px;
+    }
+
+    .store-header p {
+      font-size: 12px;
+      color: #555;
+      line-height: 1.4;
+    }
+
+    .divider {
+      border-top: 1px dashed #999;
+      margin: 12px 0;
+    }
+
+    .meta-info {
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    /* Items Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th {
+      text-align: left;
+      padding: 6px 0;
+      border-bottom: 1px dashed #999;
+    }
+
+    td {
+      padding: 7px 0;
+      vertical-align: top;
+    }
+
+    .text-center { text-align: center; }
+    .text-right { text-align: right; }
+
+    /* Totals Section */
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 16px;
+      font-weight: bold;
+      margin-top: 5px;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 12px;
+      color: #555;
+      margin-top: 18px;
+      line-height: 1.5;
+    }
+
+    /* Action Buttons */
+    .actions {
+      max-width: 380px;
+      margin: 20px auto 0 auto;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 10px 15px;
+      text-align: center;
+      text-decoration: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn-back {
+      background-color: #e0e0e0;
+      color: #333;
+    }
+
+    .btn-print {
+      background-color: #2e7d32;
+      color: white;
+    }
+
+    /* Print Styling: Hides everything except the receipt */
+    @media print {
+      body {
+        background: none;
+        padding: 0;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .receipt-box {
+        box-shadow: none;
+        border: none;
+        width: 100%;
+        max-width: 320px;
+        margin: 0 auto;
+        padding: 10px 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation (Hidden on Print) -->
+  <div class="navbar no-print">
+    <div>
+      <a href="{{ url_for('products') }}"><strong>🌿 GreenLeaf Grocers</strong></a>
+      {% if session.role == 'admin' %}
+        <a href="{{ url_for('products') }}">Products & Stock</a>
+        <a href="{{ url_for('reports') }}">Analytics & Reports</a>
+      {% endif %}
+      <a href="{{ url_for('billing') }}">Billing / POS</a>
     </div>
-</div>
-{% endblock %}
+    <div>
+      <span>{{ session.username }} ({{ session.role|capitalize }})</span> | 
+      <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+  </div>
+
+  <!-- Flash Messages (Hidden on Print) -->
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      {% for msg in messages %}
+        <div class="alert-success no-print">{{ msg }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <!-- Actual Printable POS Receipt -->
+  <div class="receipt-box">
+        <div class="store-header">
+      <h2>🌿 GreenLeaf Grocers</h2>
+    </div>
+
+
+    <div class="divider"></div>
+
+    <div class="meta-info">
+      <div><strong>Receipt #:</strong> {{ sale.sale_id }}</div>
+      <div><strong>Date:</strong> {{ sale.sale_date }} {{ sale.sale_time }}</div>
+      <div><strong>Served by:</strong> {{ sale.username }}</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th class="text-center">Qty</th>
+          <th class="text-right">Price</th>
+          <th class="text-right">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+        <tr>
+          <td>{{ item.name }}</td>
+          <td class="text-center">{{ item.quantity }}</td>
+          <td class="text-right">₹{{ "%.2f"|format(item.price) }}</td>
+          <td class="text-right">₹{{ "%.2f"|format(item.quantity * item.price) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div class="divider"></div>
+
+    <div class="total-row">
+      <span>TOTAL PAID</span>
+      <span>₹{{ "%.2f"|format(sale.total_amount) }}</span>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="footer-note">
+      Thank you for shopping with GreenLeaf Grocers!<br>
+      Please keep this receipt for exchanges.
+    </div>
+  </div>
+
+  <!-- Action Buttons (Hidden on Print) -->
+  <div class="actions no-print">
+    <a href="{{ url_for('billing') }}" class="btn btn-back">← New Bill</a>
+    <button onclick="window.print()" class="btn btn-print">🖨️ Print / Save PDF</button>
+  </div>
+
+</body>
+</html>

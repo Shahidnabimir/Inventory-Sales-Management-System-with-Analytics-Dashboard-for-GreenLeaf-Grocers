@@ -1,88 +1,268 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h3>📊 Analytics & Inventory Reports</h3>
-    <a href="{{ url_for('export_sales_csv', start_date=start_date, end_date=end_date) }}" class="btn btn-outline-success btn-sm">
-        ⬇ Export Sales CSV
+
+<style>
+  /* Professional Dashboard Polish */
+  .dashboard-wrapper {
+    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    color: #1e293b;
+  }
+
+  .kpi-card {
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    background: #ffffff;
+  }
+
+  .kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(15, 23, 42, 0.06) !important;
+  }
+
+  .kpi-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #64748b;
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  .kpi-value {
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin: 0;
+    color: #0f172a;
+  }
+
+  .alert-card {
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #ffffff;
+  }
+
+  .alert-card-header {
+    padding: 14px 18px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .alert-scroll {
+    max-height: 340px;
+    overflow-y: auto;
+  }
+
+  .alert-row {
+    padding: 12px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 0.95rem;
+    transition: background-color 0.15s ease;
+  }
+
+  .alert-row:last-child {
+    border-bottom: none;
+  }
+
+  .alert-row:hover {
+    background-color: #f8fafc;
+  }
+
+  .product-title {
+    font-weight: 600;
+    color: #1e293b;
+    padding-right: 12px;
+  }
+
+  /* Soft Modern Pill Badges */
+  .pill-badge {
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 999px;
+    white-space: nowrap;
+    letter-spacing: 0.2px;
+  }
+
+  .pill-critical {
+    background-color: #fee2e2;
+    color: #b91c1c;
+  }
+
+  .pill-warning {
+    background-color: #fef3c7;
+    color: #b45309;
+  }
+
+  .pill-neutral {
+    background-color: #f1f5f9;
+    color: #475569;
+  }
+</style>
+
+<div class="dashboard-wrapper">
+
+  <!-- Top Header -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+      <h3 class="fw-bold mb-1" style="color: #0f172a;">📊 Analytics & Inventory Reports</h3>
+      <p class="text-muted small mb-0">Real-time sales performance, stock health, and expiry tracking</p>
+    </div>
+    <a href="{{ url_for('export_sales_csv', start_date=start_date, end_date=end_date) }}" class="btn btn-success btn-sm px-3 py-2 fw-semibold shadow-sm">
+      ⬇ Export Sales CSV
     </a>
-</div>
+  </div>
 
-<!-- Date Range & Chart Metric Selector -->
-<form method="GET" class="card p-3 mb-4 shadow-sm bg-white row g-2 align-items-end">
+  <!-- Date Range & Chart Metric Filter -->
+  <form method="GET" class="card border-0 p-3 mb-4 shadow-sm bg-white rounded-3 row g-3 align-items-end mx-0">
     <div class="col-md-3">
-        <label class="form-label small fw-bold">Start Date</label>
-        <input type="date" name="start_date" value="{{ start_date }}" class="form-control form-control-sm">
+      <label class="form-label small fw-bold text-secondary mb-1">Start Date</label>
+      <input type="date" name="start_date" value="{{ start_date }}" class="form-control form-control-sm">
     </div>
     <div class="col-md-3">
-        <label class="form-label small fw-bold">End Date</label>
-        <input type="date" name="end_date" value="{{ end_date }}" class="form-control form-control-sm">
+      <label class="form-label small fw-bold text-secondary mb-1">End Date</label>
+      <input type="date" name="end_date" value="{{ end_date }}" class="form-control form-control-sm">
     </div>
     <div class="col-md-3">
-        <label class="form-label small fw-bold">Chart View</label>
-        <select name="metric" class="form-select form-select-sm">
-            <option value="revenue" {% if metric == 'revenue' %}selected{% endif %}>Revenue ($)</option>
-            <option value="quantity" {% if metric == 'quantity' %}selected{% endif %}>Units Sold (Qty)</option>
-        </select>
+      <label class="form-label small fw-bold text-secondary mb-1">Chart Metric</label>
+      <select name="metric" class="form-select form-select-sm">
+        <option value="revenue" {% if metric == 'revenue' %}selected{% endif %}>Revenue (₹)</option>
+        <option value="quantity" {% if metric == 'quantity' %}selected{% endif %}>Units Sold (Qty)</option>
+      </select>
     </div>
     <div class="col-md-3">
-        <button type="submit" class="btn btn-success btn-sm w-100">Update Dashboard</button>
+      <button type="submit" class="btn btn-dark btn-sm w-100 py-1 fw-semibold">Update Dashboard</button>
     </div>
-</form>
+  </form>
 
-<!-- 6 KPI Cards -->
-<div class="row g-3 mb-4 text-center">
-    <div class="col-md-2"><div class="card p-3 shadow-sm"><small class="text-muted">Total Revenue</small><h5 class="text-success fw-bold">${{ "%.2f"|format(kpis.total_revenue) }}</h5></div></div>
-    <div class="col-md-2"><div class="card p-3 shadow-sm"><small class="text-muted">Total Bills</small><h5 class="fw-bold">{{ kpis.total_bills }}</h5></div></div>
-    <div class="col-md-2"><div class="card p-3 shadow-sm"><small class="text-muted">Avg Bill Value</small><h5 class="fw-bold">${{ "%.2f"|format(kpis.avg_bill_value) }}</h5></div></div>
-    <div class="col-md-2"><div class="card p-3 shadow-sm"><small class="text-muted">Stock Turnover</small><h5 class="fw-bold">{{ kpis.stock_turnover }}x</h5></div></div>
-    <div class="col-md-2"><div class="card p-3 shadow-sm"><small class="text-muted">Low-Stock Items</small><h5 class="text-danger fw-bold">{{ kpis.low_stock_count }}</h5></div></div>
-    <div class="col-md-2"><div class="card p-3 shadow-sm"><small class="text-muted">Top Category</small><h6 class="fw-bold mt-1">{{ kpis.top_category }}</h6></div></div>
-</div>
+  <!-- 6 Executive KPI Cards -->
+  <div class="row g-3 mb-4 text-center">
+    <div class="col-6 col-md-2">
+      <div class="kpi-card p-3 shadow-sm h-100">
+        <span class="kpi-label">Total Revenue</span>
+        <h5 class="kpi-value text-success">₹{{ "%.2f"|format(kpis.total_revenue) }}</h5>
+      </div>
+    </div>
+    <div class="col-6 col-md-2">
+      <div class="kpi-card p-3 shadow-sm h-100">
+        <span class="kpi-label">Total Bills</span>
+        <h5 class="kpi-value">{{ kpis.total_bills }}</h5>
+      </div>
+    </div>
+    <div class="col-6 col-md-2">
+      <div class="kpi-card p-3 shadow-sm h-100">
+        <span class="kpi-label">Avg Bill Value</span>
+        <h5 class="kpi-value">₹{{ "%.2f"|format(kpis.avg_bill_value) }}</h5>
+      </div>
+    </div>
+    <div class="col-6 col-md-2">
+      <div class="kpi-card p-3 shadow-sm h-100">
+        <span class="kpi-label">Stock Turnover</span>
+        <h5 class="kpi-value">{{ kpis.stock_turnover }}x</h5>
+      </div>
+    </div>
+    <div class="col-6 col-md-2">
+      <div class="kpi-card p-3 shadow-sm h-100">
+        <span class="kpi-label">Low-Stock Items</span>
+        <h5 class="kpi-value text-danger">{{ kpis.low_stock_count }}</h5>
+      </div>
+    </div>
+    <div class="col-6 col-md-2">
+      <div class="kpi-card p-3 shadow-sm h-100">
+        <span class="kpi-label">Top Category</span>
+        <h6 class="fw-bold text-primary mt-1 mb-0">{{ kpis.top_category }}</h6>
+      </div>
+    </div>
+  </div>
 
-<!-- Interactive Plotly Charts -->
-<div class="row g-3 mb-4">
-    <div class="col-12"><div class="card p-2 shadow-sm bg-white">{{ chart_daily|safe }}</div></div>
-    <div class="col-md-7"><div class="card p-2 shadow-sm bg-white">{{ chart_top|safe }}</div></div>
-    <div class="col-md-5"><div class="card p-2 shadow-sm bg-white">{{ chart_cat|safe }}</div></div>
-</div>
+  <!-- Interactive Plotly Charts -->
+  <div class="row g-3 mb-4">
+    <div class="col-12">
+      <div class="card border-0 p-3 shadow-sm bg-white rounded-3">{{ chart_daily|safe }}</div>
+    </div>
+    <div class="col-md-7">
+      <div class="card border-0 p-3 shadow-sm bg-white rounded-3">{{ chart_top|safe }}</div>
+    </div>
+    <div class="col-md-5">
+      <div class="card border-0 p-3 shadow-sm bg-white rounded-3">{{ chart_cat|safe }}</div>
+    </div>
+  </div>
 
-<!-- Alerts: Low Stock, Near Expiry (15 Days), Slow-Moving (30 Days) -->
-<div class="row g-3 mb-5">
+  <!-- Actionable Inventory Alerts -->
+  <div class="row g-4 mb-5">
+    
+    <!-- 1. Low Stock Alerts -->
     <div class="col-md-4">
-        <div class="card shadow-sm">
-            <div class="card-header bg-danger text-white fw-bold">⚠️ Low Stock Alerts ({{ low_stock|length }})</div>
-            <ul class="list-group list-group-flush">
-                {% for item in low_stock %}
-                <li class="list-group-item d-flex justify-content-between">
-                    <span>{{ item.name }}</span><span class="badge bg-danger">{{ item.stock_qty }} left</span>
-                </li>
-                {% else %}<li class="list-group-item text-muted">All stock levels healthy.</li>{% endfor %}
-            </ul>
+      <div class="alert-card shadow-sm h-100">
+        <div class="alert-card-header" style="background-color: #fef2f2; color: #991b1b;">
+          <span>⚠️ Low Stock Alerts</span>
+          <span class="pill-badge pill-critical">{{ low_stock|length }}</span>
         </div>
+        <div class="alert-scroll">
+          {% for item in low_stock %}
+          <div class="alert-row">
+            <span class="product-title">{{ item.name }}</span>
+            <span class="pill-badge {{ 'pill-critical' if item.stock_qty <= 5 else 'pill-warning' }}">
+              {{ item.stock_qty }} left
+            </span>
+          </div>
+          {% else %}
+          <div class="p-4 text-center text-muted small">✅ All stock levels are healthy.</div>
+          {% endfor %}
+        </div>
+      </div>
     </div>
+
+    <!-- 2. Near Expiry Alerts -->
     <div class="col-md-4">
-        <div class="card shadow-sm">
-            <div class="card-header bg-warning text-dark fw-bold">⏳ Expiring in ≤15 Days ({{ near_expiry|length }})</div>
-            <ul class="list-group list-group-flush">
-                {% for item in near_expiry %}
-                <li class="list-group-item d-flex justify-content-between">
-                    <span>{{ item.name }}</span><span class="badge bg-warning text-dark">{{ item.expiry_date }}</span>
-                </li>
-                {% else %}<li class="list-group-item text-muted">No items expiring soon.</li>{% endfor %}
-            </ul>
+      <div class="alert-card shadow-sm h-100">
+        <div class="alert-card-header" style="background-color: #fffbeb; color: #92400e;">
+          <span>⏳ Expiring in ≤15 Days</span>
+          <span class="pill-badge pill-warning">{{ near_expiry|length }}</span>
         </div>
+        <div class="alert-scroll">
+          {% for item in near_expiry %}
+          <div class="alert-row">
+            <span class="product-title">{{ item.name }}</span>
+            <span class="pill-badge pill-warning">{{ item.expiry_date }}</span>
+          </div>
+          {% else %}
+          <div class="p-4 text-center text-muted small">✅ No items expiring soon.</div>
+          {% endfor %}
+        </div>
+      </div>
     </div>
+
+    <!-- 3. Slow-Moving Items -->
     <div class="col-md-4">
-        <div class="card shadow-sm">
-            <div class="card-header bg-secondary text-white fw-bold">🐢 Slow-Moving (30d) ({{ slow_moving|length }})</div>
-            <ul class="list-group list-group-flush">
-                {% for item in slow_moving %}
-                <li class="list-group-item d-flex justify-content-between">
-                    <span>{{ item.name }}</span><span class="badge bg-secondary">Sold: {{ item.quantity|int }}</span>
-                </li>
-                {% else %}<li class="list-group-item text-muted">No slow-moving items.</li>{% endfor %}
-            </ul>
+      <div class="alert-card shadow-sm h-100">
+        <div class="alert-card-header" style="background-color: #f8fafc; color: #334155;">
+          <span>🐢 Slow-Moving (30d)</span>
+          <span class="pill-badge pill-neutral">{{ slow_moving|length }}</span>
         </div>
+        <div class="alert-scroll">
+          {% for item in slow_moving %}
+          <div class="alert-row">
+            <span class="product-title">{{ item.name }}</span>
+            <span class="pill-badge pill-neutral">Sold: {{ item.quantity|int }}</span>
+          </div>
+          {% else %}
+          <div class="p-4 text-center text-muted small">✅ All products are moving well.</div>
+          {% endfor %}
+        </div>
+      </div>
     </div>
+
+  </div>
+
 </div>
 {% endblock %}
