@@ -120,7 +120,7 @@
           {% if p.stock_qty <= p.reorder_level %}
             <span class="badge bg-danger ms-1">Low (≤{{ p.reorder_level }})</span>
           {% endif %}
-       </td>
+        </td>
         <td>{{ p.expiry_date }}</td>
         <td>{{ p.supplier_name or 'N/A' }}</td>
         <td class="text-end pe-3">
@@ -133,58 +133,8 @@
 
             <!-- Delete Form -->
             <form action="{{ url_for('delete_product', product_id=p.product_id) }}" method="POST" onsubmit="return confirm('Delete this product?');">
-              <button class="btn btn-outline-danger btn-sm">Delete</button>
+              <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
             </form>
-          </div>
-
-          <!-- Edit Modal -->
-          <div class="modal fade text-start" id="editModal{{ p.product_id }}" tabindex="-1" aria-hidden="true">
-            <div class="modal-dialog">
-              <form action="{{ url_for('edit_product', product_id=p.product_id) }}" method="POST" class="modal-content">
-                <div class="modal-header">
-                  <h5 class="modal-title fw-bold">✏️ Edit Product: {{ p.name }}</h5>
-                  <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body row g-3">
-                  <div class="col-md-6">
-                    <label class="form-label small fw-bold">Product Name</label>
-                    <input type="text" name="name" class="form-control form-control-sm" value="{{ p.name }}" required>
-                  </div>
-                  <div class="col-md-6">
-                    <label class="form-label small fw-bold">Category</label>
-                    <input type="text" name="category" class="form-control form-control-sm" value="{{ p.category }}" required>
-                  </div>
-                  <div class="col-md-4">
-                    <label class="form-label small fw-bold">Price (₹)</label>
-                    <input type="number" step="0.01" name="unit_price" class="form-control form-control-sm" value="{{ p.unit_price }}" required>
-                  </div>
-                  <div class="col-md-4">
-                    <label class="form-label small fw-bold">Stock Qty</label>
-                    <input type="number" name="stock_qty" class="form-control form-control-sm" value="{{ p.stock_qty }}" required>
-                  </div>
-                  <div class="col-md-4">
-                    <label class="form-label small fw-bold">Low Stock Alert</label>
-                    <input type="number" name="reorder_level" class="form-control form-control-sm" value="{{ p.reorder_level }}" required>
-                  </div>
-                  <div class="col-md-6">
-                    <label class="form-label small fw-bold">Expiry Date</label>
-                    <input type="date" name="expiry_date" class="form-control form-control-sm" value="{{ p.expiry_date }}" required>
-                  </div>
-                  <div class="col-md-6">
-                    <label class="form-label small fw-bold">Distributor</label>
-                    <select name="supplier_id" class="form-select form-select-sm">
-                      {% for s in suppliers %}
-                      <option value="{{ s.supplier_id }}" {% if s.supplier_id == p.supplier_id %}selected{% endif %}>{{ s.name }}</option>
-                      {% endfor %}
-                    </select>
-                  </div>
-                </div>
-                <div class="modal-footer">
-                  <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
-                  <button type="submit" class="btn btn-primary btn-sm fw-semibold">Save Changes</button>
-                </div>
-              </form>
-            </div>
           </div>
         </td>
       </tr>
@@ -192,5 +142,59 @@
     </tbody>
   </table>
 </div>
+
+<!-- Edit Modals (Placed safely OUTSIDE the table) -->
+{% for p in products %}
+<div class="modal fade" id="editModal{{ p.product_id }}" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <form action="{{ url_for('edit_product', product_id=p.product_id) }}" method="POST" class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold">✏️ Edit Product: {{ p.name }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body row g-3">
+        <div class="col-md-6">
+          <label class="form-label small fw-bold">Product Name</label>
+          <input type="text" name="name" class="form-control form-control-sm" value="{{ p.name }}" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-bold">Category</label>
+          <input type="text" name="category" class="form-control form-control-sm" value="{{ p.category }}" required>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-bold">Price (₹)</label>
+          <input type="number" step="0.01" name="unit_price" class="form-control form-control-sm" value="{{ p.unit_price }}" required>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-bold">Stock Qty</label>
+          <input type="number" name="stock_qty" class="form-control form-control-sm" value="{{ p.stock_qty }}" required>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-bold">Low Stock Alert</label>
+          <input type="number" name="reorder_level" class="form-control form-control-sm" value="{{ p.reorder_level }}" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-bold">Expiry Date</label>
+          <input type="date" name="expiry_date" class="form-control form-control-sm" value="{{ p.expiry_date }}" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-bold">Distributor</label>
+          <select name="supplier_id" class="form-select form-select-sm">
+            {% for s in suppliers %}
+            <option value="{{ s.supplier_id }}" {% if s.supplier_id == p.supplier_id %}selected{% endif %}>
+              {{ s.name }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" class="btn btn-primary btn-sm">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endfor %}
 
 {% endblock %}
