@@ -1,6 +1,7 @@
 ## 🚀 Live Demo
 * **Live Application:**  https://greenleaf-grocers-ims.onrender.com
-* <img width="654" height="482" alt="Screenshot 2026-12-02 203311" src="https://github.com/user-attachments/assets/fa35360e-ec03-4603-be85-a697dd5eafa8" />
+<img width="944" height="530" alt="Screenshot 2026-12-03 115429" src="https://github.com/user-attachments/assets/5c0a7f14-9778-4c7a-a84b-12446a3c4d5f" />
+
 
 * **Admin Login:** `admin` / `admin123`
 * **Cashier Login:** `cashier1` / `cashier123`
@@ -86,16 +87,18 @@ python -m pytest tests/test_app.py -v
 
 ## 📸 Application Screenshots
 * **Inventory & Stock Management:**
-<img width="944" height="532" alt="Screenshot 2026-12-02 202709" src="https://github.com/user-attachments/assets/e35e93dc-8e54-48db-9c77-060e335a652d" />
+<img width="944" height="530" alt="Screenshot 2026-12-03 115429" src="https://github.com/user-attachments/assets/4ffe5362-a45d-4d83-883c-c19dac09e195" />
+
 
 * **POS Billing & Printable Receipt:**
-<img width="938" height="499" alt="Screenshot 2026-12-02 202850" src="https://github.com/user-attachments/assets/93c85673-4634-4b57-9201-3678b69194f3" />
-<img width="948" height="535" alt="Screenshot 2026-12-02 202819" src="https://github.com/user-attachments/assets/543eb40d-4671-481a-8518-a1e68f287274" />
+<img width="310" height="367" alt="Screenshot 2026-12-03 120221" src="https://github.com/user-attachments/assets/e7a8a64b-b954-4742-b048-141dedcba366" />
+<img width="948" height="532" alt="Screenshot 2026-12-03 120159" src="https://github.com/user-attachments/assets/6cf590eb-7837-4a95-a453-19c1cc4c31f5" />
 
 
 * **Pandas & Plotly Analytics Dashboard:**
-<img width="300" height="347" alt="Screenshot 2026-12-02 203044" src="https://github.com/user-attachments/assets/b2150102-d8e7-4fe7-a6b1-9c3c42841323" />
-<img width="707" height="313" alt="Screenshot 2026-12-02 203028" src="https://github.com/user-attachments/assets/1560d9a9-2884-4aee-b483-f8c5090f3158" />
+<img width="946" height="537" alt="Screenshot 2026-12-03 115959" src="https://github.com/user-attachments/assets/9407ee9a-b8e1-4f1b-93c4-76f7caba722b" />
+<img width="943" height="536" alt="Screenshot 2026-12-03 115943" src="https://github.com/user-attachments/assets/dec4ba1e-1ccb-4a64-b6a8-a67e2ad47faa" />
+
 
 
 ---
