@@ -28,7 +28,7 @@ Small and mid-sized retail stores using paper logs face frequent stock-outs, und
 * **Atomic POS Billing Engine:** Multi-item cart with live subtotal/discount calculation, strict validation (blocks negative numbers and overselling beyond available stock), and printable PDF/browser receipts.
 * **Analytics Dashboard & KPIs:**
   * **6 Live KPIs:** Total Revenue, Total Bills, Average Bill Value, Stock Turnover Ratio, Low-Stock Count, and Top Category Share (%).
-  * **Interactive Charts:** Daily Sales Trend, Top 10 Selling Products, and Category Sales Share with a **Revenue ($) vs. Units Sold (Qty)** toggle.
+  * **Interactive Charts:** Daily Sales Trend, Top 10 Selling Products, and Category Sales Share with a **Revenue (₹) vs Units Sold (Qty)** toggle.
 * **Automated Test Suite:** 10 `pytest` unit tests running against an isolated temporary SQLite database.
 
 ---
